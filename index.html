@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Neemba CI, Agent atelier</title>
+<link rel="icon" href="assets/neemba_logo_multimarques.svg">
+<link rel="stylesheet" href="app.css?v=20261130a">
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <img class="logo" src="assets/neemba_logo_multimarques.svg" alt="Neemba" width="128" height="41">
+    <div class="top-title">
+      <strong>Agent atelier</strong>
+      <span>Maintenance prédictive, Côte d'Ivoire</span>
+    </div>
+    <div class="top-run">
+      <label class="sel"><span>Relevé</span><select id="selReleve"></select></label>
+      <button id="btnRun" class="btn-run" type="button"><svg class="ic"><use href="#i-play"/></svg><span>Lancer l'agent sur le relevé du jour</span></button>
+    </div>
+  </div>
+  <nav class="tabs" id="tabs">
+    <button data-v="flotte" class="on"><svg class="ic"><use href="#i-map"/></svg>Flotte</button>
+    <button data-v="alertes"><svg class="ic"><use href="#i-alert"/></svg>Alertes <b id="nbAl" class="pill"></b></button>
+    <button data-v="engin"><svg class="ic"><use href="#i-gauge"/></svg>Fiche engin</button>
+    <button data-v="ot"><svg class="ic"><use href="#i-wrench"/></svg>Ordre de travail</button>
+    <button data-v="pieces"><svg class="ic"><use href="#i-box"/></svg>Pièces</button>
+    <button data-v="atelier"><svg class="ic"><use href="#i-clip"/></svg>Atelier et SAV</button>
+    <button data-v="journal"><svg class="ic"><use href="#i-list"/></svg>Journal</button>
+  </nav>
+</header>
+
+<div class="demo">Données fictives de démonstration. Aucun message n'est envoyé : l'agent prépare, l'équipe valide.</div>
+
+<main>
+<!-- FLOTTE -->
+<section class="view on" id="v-flotte">
+  <div class="kpis" id="kpis"></div>
+  <div class="grid2">
+    <div class="card">
+      <div class="card-h"><h2><svg class="ic"><use href="#i-map"/></svg>Flotte en direct</h2>
+        <div class="seg" id="mapSite"><button data-s="" class="on">Tous</button><button data-s="Yopougon">Yopougon</button><button data-s="San Pedro">San Pedro</button><button data-s="Bouaké">Bouaké</button></div></div>
+      <div class="map-wrap"><svg id="map" viewBox="0 0 600 560" role="img" aria-label="Carte des engins"></svg><div id="mapTip" class="tip"></div></div>
+      <div class="legend"><span><i class="d g-ok"></i>Normal</span><span><i class="d g-Faible"></i>Faible</span><span><i class="d g-Moyenne"></i>Moyenne</span><span><i class="d g-Élevée"></i>Élevée</span><span><i class="d g-Critique"></i>Critique</span><span><i class="d g-immo"></i>Immobilisé</span></div>
+    </div>
+    <div class="col">
+      <div class="card"><div class="card-h"><h2><svg class="ic"><use href="#i-trend"/></svg>Alertes par relevé</h2></div><div class="ch"><canvas id="chTrend"></canvas></div></div>
+      <div class="card"><div class="card-h"><h2><svg class="ic"><use href="#i-pie"/></svg>Cas par type</h2></div><div class="ch"><canvas id="chTypes"></canvas></div></div>
+    </div>
+  </div>
+  <div class="grid3">
+    <div class="card"><div class="card-h"><h2><svg class="ic"><use href="#i-site"/></svg>Alertes par site</h2></div><div class="ch"><canvas id="chSites"></canvas></div></div>
+    <div class="card"><div class="card-h"><h2><svg class="ic"><use href="#i-user"/></svg>Charge des techniciens</h2></div><div class="ch tall"><canvas id="chTech"></canvas></div></div>
+    <div class="card"><div class="card-h"><h2><svg class="ic"><use href="#i-clock"/></svg>Entretien : heures restantes</h2></div><div class="ch tall"><canvas id="chEnt"></canvas></div></div>
+  </div>
+</section>
+
+<!-- ALERTES -->
+<section class="view" id="v-alertes">
+  <div class="filters card">
+    <label class="srch"><svg class="ic"><use href="#i-search"/></svg><input id="fQ" placeholder="Engin, client, n° de série"></label>
+    <label class="sel"><span>Site</span><select id="fSite"><option value="">Tous</option><option>Yopougon</option><option>San Pedro</option><option>Bouaké</option></select></label>
+    <label class="sel"><span>Gravité</span><select id="fGrav"><option value="">Toutes</option><option>Critique</option><option>Élevée</option><option>Moyenne</option><option>Faible</option></select></label>
+    <label class="sel"><span>Type</span><select id="fType"><option value="">Tous</option></select></label>
+    <label class="sel"><span>Parc</span><select id="fParc"><option value="">Location et clients</option><option value="location">Location Neemba</option><option value="client">Engins clients</option></select></label>
+    <span class="count" id="fCount"></span>
+  </div>
+  <div class="alist" id="alist"></div>
+</section>
+
+<!-- ENGIN -->
+<section class="view" id="v-engin">
+  <div class="card filters"><label class="sel grow"><span>Engin</span><select id="selEngin"></select></label></div>
+  <div id="enginHead"></div>
+  <div class="grid2">
+    <div class="card"><div class="card-h"><h2><svg class="ic"><use href="#i-temp"/></svg>Température moteur (°C)</h2></div><div class="ch"><canvas id="chT"></canvas></div></div>
+    <div class="card"><div class="card-h"><h2><svg class="ic"><use href="#i-gauge"/></svg>Pression huile moteur (kPa)</h2></div><div class="ch"><canvas id="chP"></canvas></div></div>
+    <div class="card"><div class="card-h"><h2><svg class="ic"><use href="#i-drop"/></svg>Consommation (L/h)</h2></div><div class="ch"><canvas id="chC"></canvas></div></div>
+    <div class="card"><div class="card-h"><h2><svg class="ic"><use href="#i-wave"/></svg>Huile hydraulique (°C) et heures par jour</h2></div><div class="ch"><canvas id="chH"></canvas></div></div>
+  </div>
+</section>
+
+<!-- OT -->
+<section class="view" id="v-ot">
+  <div class="card filters"><label class="sel grow"><span>Ordre de travail</span><select id="selOT"></select></label></div>
+  <div id="otBox"></div>
+</section>
+
+<!-- PIECES -->
+<section class="view" id="v-pieces">
+  <div class="kpis" id="kpisP"></div>
+  <div class="grid2">
+    <div class="card"><div class="card-h"><h2><svg class="ic"><use href="#i-box"/></svg>Commande proposée par famille (FCFA)</h2></div><div class="ch"><canvas id="chFam"></canvas></div></div>
+    <div class="card"><div class="card-h"><h2><svg class="ic"><use href="#i-site"/></svg>Commande proposée par site (FCFA)</h2></div><div class="ch"><canvas id="chPSite"></canvas></div></div>
+  </div>
+  <div class="card filters">
+    <label class="sel"><span>Site</span><select id="pSite"><option value="">Tous</option><option>Yopougon</option><option>San Pedro</option><option>Bouaké</option></select></label>
+    <label class="sel"><span>Urgence</span><select id="pUrg"><option value="">Toutes</option><option>Urgent</option><option>À commander</option></select></label>
+    <span class="count" id="pCount"></span>
+  </div>
+  <div class="card tblw"><table class="tbl" id="tblP"></table></div>
+</section>
+
+<!-- ATELIER -->
+<section class="view" id="v-atelier">
+  <div class="kpis" id="kpisA"></div>
+  <div class="grid2">
+    <div class="card"><div class="card-h"><h2><svg class="ic"><use href="#i-clip"/></svg>Dossiers par étape</h2></div><div class="ch"><canvas id="chEtapes"></canvas></div></div>
+    <div class="card"><div class="card-h"><h2><svg class="ic"><use href="#i-clock"/></svg>Délai de première réponse SAV (h)</h2></div><div class="ch"><canvas id="chSav"></canvas></div></div>
+  </div>
+  <div class="card"><div class="card-h"><h2><svg class="ic"><use href="#i-wrench"/></svg>Dossiers de réparation, de la panne à la facture</h2></div><div id="dossiers"></div></div>
+  <div class="card tblw"><div class="card-h"><h2><svg class="ic"><use href="#i-chat"/></svg>Demandes SAV</h2></div><table class="tbl" id="tblSav"></table></div>
+</section>
+
+<!-- JOURNAL -->
+<section class="view" id="v-journal">
+  <div class="card">
+    <div class="card-h"><h2><svg class="ic"><use href="#i-list"/></svg>Journal d'exécution</h2><span class="muted" id="jMeta"></span></div>
+    <div class="term" id="term"></div>
+  </div>
+  <div class="card tblw"><div class="card-h"><h2><svg class="ic"><use href="#i-trend"/></svg>Exécutions enregistrées</h2></div><table class="tbl" id="tblRuns"></table></div>
+</section>
+</main>
+
+<footer class="foot">Neemba CI, Agent atelier. Données fictives de démonstration. Les décisions restent validées par l'équipe atelier.</footer>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4v16l13-8z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-map" viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3 2 20h20L12 3zM12 10v4M12 17v.5"/></symbol>
+  <symbol id="i-gauge" viewBox="0 0 24 24"><path d="M4 16a8 8 0 1 1 16 0M12 16l4-5M3 20h18"/></symbol>
+  <symbol id="i-wrench" viewBox="0 0 24 24"><path d="M14.5 5.5a4 4 0 0 0 5 5L12 18a2.1 2.1 0 1 1-3-3l7.5-7.5a4 4 0 0 1-2-2zM4 20l3-3"/></symbol>
+  <symbol id="i-box" viewBox="0 0 24 24"><path d="M3 7l9-4 9 4v10l-9 4-9-4V7zM3 7l9 4 9-4M12 11v10"/></symbol>
+  <symbol id="i-clip" viewBox="0 0 24 24"><path d="M9 4h6v3H9zM7 5H5v16h14V5h-2M8 12h8M8 16h5"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></symbol>
+  <symbol id="i-trend" viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></symbol>
+  <symbol id="i-pie" viewBox="0 0 24 24"><path d="M12 3v9h9A9 9 0 1 1 12 3zM15 3.5A9 9 0 0 1 20.5 9H15z"/></symbol>
+  <symbol id="i-site" viewBox="0 0 24 24"><path d="M3 21h18M5 21V9l7-5 7 5v12M9 21v-6h6v6"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4"/></symbol>
+  <symbol id="i-temp" viewBox="0 0 24 24"><path d="M10 14V5a2 2 0 1 1 4 0v9a4 4 0 1 1-4 0z"/></symbol>
+  <symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z"/></symbol>
+  <symbol id="i-wave" viewBox="0 0 24 24"><path d="M2 12c2.5-4 5-4 7.5 0s5 4 7.5 0 3.5-3 5-2"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4V5z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></symbol>
+  <symbol id="i-truck" viewBox="0 0 24 24"><path d="M2 6h12v10H2zM14 10h4l3 3v3h-7M6 19a2 2 0 1 0 0-.1M17 19a2 2 0 1 0 0-.1"/></symbol>
+  <symbol id="i-cpu" viewBox="0 0 24 24"><path d="M7 7h10v10H7zM10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4"/></symbol>
+</svg>
+
+<script src="assets/chart.umd.min.js?v=20261130a"></script>
+<script src="app.js?v=20261130a"></script>
+</body>
+</html>

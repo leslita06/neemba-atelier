@@ -1,0 +1,51 @@
+[
+ {
+  "releve": "2026-11-24",
+  "execute_le": "2026-11-30 13:23:51",
+  "alertes": 10,
+  "critiques": 0,
+  "fichier": "run_20261124.json"
+ },
+ {
+  "releve": "2026-11-25",
+  "execute_le": "2026-11-30 13:23:52",
+  "alertes": 9,
+  "critiques": 0,
+  "fichier": "run_20261125.json"
+ },
+ {
+  "releve": "2026-11-26",
+  "execute_le": "2026-11-30 13:23:52",
+  "alertes": 10,
+  "critiques": 1,
+  "fichier": "run_20261126.json"
+ },
+ {
+  "releve": "2026-11-27",
+  "execute_le": "2026-11-30 13:23:52",
+  "alertes": 12,
+  "critiques": 1,
+  "fichier": "run_20261127.json"
+ },
+ {
+  "releve": "2026-11-28",
+  "execute_le": "2026-11-30 13:23:52",
+  "alertes": 12,
+  "critiques": 1,
+  "fichier": "run_20261128.json"
+ },
+ {
+  "releve": "2026-11-29",
+  "execute_le": "2026-11-30 13:23:53",
+  "alertes": 15,
+  "critiques": 1,
+  "fichier": "run_20261129.json"
+ },
+ {
+  "releve": "2026-11-30",
+  "execute_le": "2026-11-30 13:23:53",
+  "alertes": 19,
+  "critiques": 2,
+  "fichier": "run_20261130.json"
+ }
+]
