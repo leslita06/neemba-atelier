@@ -5,7 +5,7 @@
   var GC = { 'Critique': C.crit, 'Élevée': C.elev, 'Moyenne': C.moy, 'Faible': C.faib, 'OK': C.ok };
   var ORDRE = { 'Critique': 0, 'Élevée': 1, 'Moyenne': 2, 'Faible': 3 };
   var SITES = { 'Yopougon': [5.345, -4.075], 'San Pedro': [4.748, -6.636], 'Bouaké': [7.69, -5.03] };
-  var V = '20261130a';
+  var V = '20261130b';
   var runs = [], R = null, charts = {}, geo = null, mapSite = '';
 
   function $(s) { return document.querySelector(s); }
@@ -102,9 +102,10 @@
     var types = {};
     R.alertes.forEach(function (a) { types[a.titre] = (types[a.titre] || 0) + 1; });
     var tk = Object.keys(types).sort(function (a, b) { return types[b] - types[a]; });
-    var pal = [C.fonce, C.or, C.bleu, C.nuit, '#7a8fa3', '#cdb878', '#5E8FB8', '#9aa9b6', C.elev, C.jaune];
-    mk('chTypes', { type: 'doughnut', data: { labels: tk, datasets: [{ data: tk.map(function (k) { return types[k]; }), backgroundColor: pal, borderWidth: 2, borderColor: '#fff' }] },
-      options: { cutout: '58%', plugins: { legend: { position: 'right', labels: { font: { size: 11 } } } } } });
+    var pire = {};
+    R.alertes.forEach(function (a) { if (pire[a.titre] == null || ORDRE[a.gravite] < ORDRE[pire[a.titre]]) pire[a.titre] = a.gravite; });
+    mk('chTypes', { type: 'bar', data: { labels: tk, datasets: [{ label: 'Cas', data: tk.map(function (k) { return types[k]; }), backgroundColor: tk.map(function (k) { return GC[pire[k]] || C.nuit; }), borderRadius: 4 }] },
+      options: { indexAxis: 'y', plugins: { legend: { display: false }, tooltip: { callbacks: { afterLabel: function (c) { return 'Gravité la plus haute : ' + pire[tk[c.dataIndex]]; } } } }, scales: { x: { beginAtZero: true, ticks: { precision: 0 } }, y: { grid: { display: false }, ticks: { font: { size: 11 } } } } } });
     var sites = Object.keys(SITES), gr = ['Critique', 'Élevée', 'Moyenne', 'Faible'];
     mk('chSites', { type: 'bar', data: { labels: sites, datasets: gr.map(function (g) { return { label: g, data: sites.map(function (s) { return R.alertes.filter(function (a) { return a.site === s && a.gravite === g; }).length; }), backgroundColor: GC[g], stack: 's', borderRadius: 3 }; }) },
       options: { plugins: { legend: { position: 'bottom' } }, scales: { x: { stacked: true, grid: { display: false } }, y: { stacked: true, beginAtZero: true, ticks: { precision: 0 } } } } });
