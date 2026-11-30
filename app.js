@@ -5,7 +5,7 @@
   var GC = { 'Critique': C.crit, 'Élevée': C.elev, 'Moyenne': C.moy, 'Faible': C.faib, 'OK': C.ok };
   var ORDRE = { 'Critique': 0, 'Élevée': 1, 'Moyenne': 2, 'Faible': 3 };
   var SITES = { 'Yopougon': [5.345, -4.075], 'San Pedro': [4.748, -6.636], 'Bouaké': [7.69, -5.03] };
-  var V = '20261130b';
+  var V = '20261130c';
   var runs = [], R = null, charts = {}, geo = null, mapSite = '';
 
   function $(s) { return document.querySelector(s); }
@@ -253,7 +253,7 @@
       return '<div class="do ' + (d.blocage ? 'blk' : '') + '"><div class="al-h"><b>' + d.dossier + '</b>' + (d.blocage ? '<span class="tag t-bad">' + esc(d.blocage) + '</span>' : (d.etape === 'Facture' ? '<span class="tag t-ok">Facturé</span>' : '<span class="tag">' + esc(d.etape) + '</span>')) + '</div>' +
         '<div class="al-m">' + d.engin + ' ' + esc(d.type) + ' ' + d.modele + ', ' + esc(d.client) + ', ' + esc(d.site) + '</div><div class="al-c">' + esc(d.panne) + '</div>' +
         '<div class="steps">' + R.etapes.map(function (e, i) { return '<i class="' + (i < pos ? 'done' : (i === pos ? (d.blocage ? 'blk' : 'cur') : '')) + '" title="' + esc(e) + '"></i>'; }).join('') + '</div>' +
-        '<div class="al-m" style="margin-top:6px">Étape : ' + esc(d.etape) + ', immobilisé depuis ' + d.immobilisation_j + ' j' + (d.montant_devis_fcfa ? ', devis ' + fcfa(d.montant_devis_fcfa) : '') + '</div></div>';
+        '<div class="al-m" style="margin-top:6px">Étape : ' + esc(d.etape) + (d.immobilisation_j != null ? ', immobilisé depuis ' + d.immobilisation_j + ' j' : ', engin restitué') + (d.montant_devis_fcfa ? ', devis ' + fcfa(d.montant_devis_fcfa) : '') + '</div></div>';
     }).join('') + '</div>';
     $('#tblSav').innerHTML = '<thead><tr><th>Demande</th><th>Client</th><th>Engin</th><th>Motif</th><th>Canal</th><th>Reçue</th><th class="num">1re réponse</th><th>Statut</th></tr></thead><tbody>' +
       S.slice().sort(function (a, b) { return (a.premiere_reponse_le ? 1 : 0) - (b.premiere_reponse_le ? 1 : 0) || (b.hors_delai ? 1 : 0) - (a.hors_delai ? 1 : 0); }).map(function (x) {
