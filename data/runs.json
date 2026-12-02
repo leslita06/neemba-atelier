@@ -54,5 +54,12 @@
   "alertes": 22,
   "critiques": 2,
   "fichier": "run_20261201.json"
+ },
+ {
+  "releve": "2026-12-02",
+  "execute_le": "2026-12-02 06:30:43",
+  "alertes": 22,
+  "critiques": 4,
+  "fichier": "run_20261202.json"
  }
 ]
